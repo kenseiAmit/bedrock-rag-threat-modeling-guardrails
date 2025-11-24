@@ -1,0 +1,66 @@
+[
+ [
+  "delete harness",
+  "ok"
+ ],
+ [
+  "delete gateway target",
+  "ok"
+ ],
+ [
+  "delete gateway",
+  "ok"
+ ],
+ [
+  "delete data source",
+  "ok"
+ ],
+ [
+  "delete KB",
+  "ok"
+ ],
+ [
+  "delete guardrail",
+  "ok"
+ ],
+ [
+  "empty+delete bucket",
+  "ok"
+ ],
+ [
+  "delete alarm",
+  "ok"
+ ],
+ [
+  "delete metric filter",
+  "ok"
+ ],
+ [
+  "disable invocation logging",
+  "ok"
+ ],
+ [
+  "delete log group",
+  "ok"
+ ],
+ [
+  "delete log group /aws/bedrock-agentcore/runtimes/harness_VanguardAssist-88mkHp4jsF-DEFAULT",
+  "ok"
+ ],
+ [
+  "delete role VanguardHarnessExecutionRole",
+  "ok"
+ ],
+ [
+  "delete role VanguardGatewayServiceRole",
+  "ok"
+ ],
+ [
+  "delete role VanguardAssistKBServiceRole",
+  "ok"
+ ],
+ [
+  "delete role VanguardBedrockLoggingRole",
+  "ok"
+ ]
+]
