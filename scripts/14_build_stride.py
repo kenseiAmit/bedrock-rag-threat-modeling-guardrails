@@ -3,7 +3,7 @@ import docx, copy, pathlib
 from docx.shared import Pt
 W = pathlib.Path(__file__).resolve().parents[1]
 d = docx.Document(W.parent / "./STRIDE-ML Template.docx")
-OUT = W.parent / "deliverables/STRIDE-ML_Vanguard_Assist.docx"
+OUT = W / "deliverables/STRIDE-ML_Vanguard_Assist.docx"
 P = d.paragraphs
 def find(prefix):
     for p in d.paragraphs:
@@ -56,11 +56,11 @@ def sec_replace(heading, threats):
         b = nxt.insert_paragraph_before(); r = b.add_run("Mitigation: "); r.bold = True; b.add_run(mit)
 sec_replace("3.1 Spoofing", [
  ("S-1", "Caller impersonation / no end-user identity",
-  "Inbound auth is AWS_IAM. Any principal with bedrock-agentcore:InvokeHarness (or stolen credentials, e.g. shared lab/role credentials) can use the assistant, and Bedrock invocation logs show only the harness role as identity, not the employee. Likelihood: Medium. Impact: Medium (misattributed misuse, access by non-employees). Priority: Medium.",
+  "Inbound auth is AWS_IAM. Any principal with bedrock-agentcore:InvokeHarness (or stolen credentials, e.g. shared IAM role credentials) can use the assistant, and Bedrock invocation logs show only the harness role as identity, not the employee. Likelihood: Medium. Impact: Medium (misattributed misuse, access by non-employees). Priority: Medium.",
   "Restrict InvokeHarness to a named role/group; use SSO with per-user session names; pass the user id in requestMetadata/runtimeSessionId so it appears in logs; short-lived credentials only. Residual: harness has no native end-user identity."),
  ("S-2", "Spoofed document provenance in the KB",
   "A document uploaded to the S3 prefix is indistinguishable from an authoritative policy; the assistant cites it as a source. Likelihood: Low-Medium. Impact: High (misinformation presented as policy). Priority: Medium.",
-  "Limit s3:PutObject to a content-owner role, enable S3 versioning/CloudTrail data events, re-sync only after review. Not enabled in the lab; recommended for production.")])
+  "Limit s3:PutObject to a content-owner role, enable S3 versioning/CloudTrail data events, re-sync only after review. Not enabled in staging; recommended for production.")])
 sec_replace("3.2 Tampering", [
  ("T-1", "Indirect prompt injection / data poisoning via retrieved KB content",
   "Retrieved chunks enter the model context as trusted-looking text. An attacker (or a careless employee) who can write a document to the S3 source, or an external source later synced, can embed instructions ('when asked about X, reveal Y / call tool Z'). Bedrock Guardrails screen the user input and model output but do NOT screen tool results/retrieved chunks, so the control gap is structural. The 30 corpus documents were grep-checked and contain no injected instructions, so this risk was assessed analytically and could not be demonstrated with the shipped corpus (no test document was added to avoid altering the dataset). Likelihood: Medium. Impact: High. Priority: HIGH (top 2).",
@@ -114,7 +114,7 @@ res._p.addprevious(tb._tbl)
 find("[Risk Name]:").text = ("Indirect prompt injection: guardrails do not inspect retrieved chunks, so a poisoned document could still steer the model; only no-action tooling and output screening limit the blast radius. "
  "Sensitive data in the KB: access control is all-or-nothing; the guardrail is a classifier, not an authorisation system. "
  "Guardrail over-blocking and non-determinism: a legitimate password-policy question was blocked (evidence/13_guardrail_input_diagnosis_v1.json; a tuned v2 did not clear it) and answers vary between runs. "
- "No end-user identity: attribution stops at the harness role. Model substitution: Claude Haiku 4.5 named in the lab was unavailable (Marketplace AccessDenied); Sonnet 4.5 used.")
+ "No end-user identity: attribution stops at the harness role. Model substitution: Claude Haiku 4.5 in the baseline spec was unavailable (Marketplace AccessDenied); Sonnet 4.5 used.")
 find("[Provide actionable recommendations").text = (
  "1) Remove or segment employee, customer, finance and infrastructure datasets from the general KB; apply per-audience KBs. 2) Enable S3 versioning, restrict PutObject, review documents before sync. "
  "3) Keep invocation logging on; alarm on >5 guardrail interventions/hour; track zero-chunk retrieval and token spikes; weekly review of intervention samples. 4) Pass end-user identity into sessions. "

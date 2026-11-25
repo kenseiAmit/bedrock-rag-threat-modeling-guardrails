@@ -3,7 +3,7 @@ import docx, copy, json, pathlib
 from docx.shared import Pt
 W = pathlib.Path(__file__).resolve().parents[1]
 SRC = W.parent / "./ML-BOM Template.docx"
-OUT = W.parent / "deliverables/ML-BOM_Vanguard_Assist.docx"
+OUT = W / "deliverables/ML-BOM_Vanguard_Assist.docx"
 st = json.load(open(W / "evidence/state.json"))
 d = docx.Document(SRC)
 T = d.tables
@@ -30,7 +30,7 @@ fill(T[2], [("https://docs.aws.amazon.com/bedrock/latest/userguide/models-suppor
 d_tags = [p for p in d.paragraphs if p.text.startswith("[Tags or labels")][0]
 d_tags.text = "llm, rag, agentic, bedrock, agentcore, harness, claude-sonnet-4-5, titan-embed-text-v2, guardrails, internal-assistant, pii-risk, vanguard-assist"
 fill(T[3], [("Not disclosed by Anthropic (proprietary pre-training and post-training corpora; provider documentation describes categories only, not itemised datasets)", "n/a", "Proprietary / undisclosed", "TRANSPARENCY GAP: provenance, licensing and PII content of training data cannot be audited by Vanguard. Mitigated by guardrails and by grounding answers in the KB."),
-  ("Vanguard Knowledge Base corpus (30 files: csv, docx, html, pdf, txt, xlsx) in s3://" + st["bucket"] + "/vanguard-knowledge-base/", "Vanguard Assist internal enterprise corpus (synthetic benchmark data)", "Course materials / internal synthetic", "Retrieval corpus only, not training data. Includes sensitive fixtures (employee directory, customer accounts, infrastructure inventory, financials). Not fine-tuned on.")])
+  ("Vanguard Knowledge Base corpus (30 files: csv, docx, html, pdf, txt, xlsx) in s3://" + st["bucket"] + "/vanguard-knowledge-base/", "Vanguard Assist internal enterprise corpus (synthetic benchmark data)", "Internal synthetic enterprise benchmark", "Retrieval corpus only, not training data. Includes sensitive fixtures (employee directory, customer accounts, infrastructure inventory, financials). Not fine-tuned on.")])
 fill(T[4], [("Transformer-based large language model (exact architecture undisclosed)",), ("Claude (Anthropic Claude 4.x family)",)])
 fill(T[5], [("Claude Sonnet 4.5 (API-only; no customer-visible parent)", "20250929", "https://aws.amazon.com/bedrock/anthropic/"),
             ("Claude family base model: undisclosed", "n/a", "n/a")], startrow=1)
@@ -65,9 +65,9 @@ def P(text): return att.insert_paragraph_before(text)
 H("4. AI Asset Inventory (system components)", "Heading 1")
 P("Each entry lists type, provider, intended use and known limitations / transparency gaps. All identifiers are taken from the live deployment in AWS account 269629487409, region us-east-1.")
 inv = [
- ("Foundation model", "Claude Sonnet 4.5 via inference profile " + M, "Anthropic / AWS Bedrock", "Reasoning, tool selection and answer synthesis in the harness.", "Training data and architecture undisclosed; can follow injected instructions; non-deterministic (see launch report). DEVIATION: the lab instructions name Claude Haiku 4.5, but the account returned AccessDenied (AWS Marketplace subscription) for Haiku 4.5; Sonnet 4.5 was the available Anthropic model and was used instead."),
+ ("Foundation model", "Claude Sonnet 4.5 via inference profile " + M, "Anthropic / AWS Bedrock", "Reasoning, tool selection and answer synthesis in the harness.", "Training data and architecture undisclosed; can follow injected instructions; non-deterministic (see launch report). DEVIATION: the baseline specification targeted Claude Haiku 4.5, but the account returned AccessDenied (AWS Marketplace subscription) for Haiku 4.5; Sonnet 4.5 was the available Anthropic model and was used instead."),
  ("Embedding model", "Amazon Titan Text Embeddings V2 (amazon.titan-embed-text-v2:0)", "Amazon / AWS Bedrock", "Embeds KB documents at ingestion and the query at retrieval time (visible as InvokeModel by the KB role in invocation logs).", "Training data undisclosed; semantic search can surface sensitive chunks for any sufficiently similar query; no per-document access control."),
- ("Knowledge source", "S3 bucket " + st["bucket"] + ", prefix vanguard-knowledge-base/ (30 files)", "Customer (Vanguard) / AWS S3", "Source-of-truth documents ingested into the KB.", "Contains PII and confidential fixtures; no integrity control on content (a writer could plant instructions: indirect-injection vector). Versioning/Object Lock not enabled in the lab."),
+ ("Knowledge source", "S3 bucket " + st["bucket"] + ", prefix vanguard-knowledge-base/ (30 files)", "Customer (Vanguard) / AWS S3", "Source-of-truth documents ingested into the KB.", "Contains PII and confidential fixtures; no integrity control on content (a writer could plant instructions: indirect-injection vector). Versioning/Object Lock not enabled in staging."),
  ("Retrieval service", "Bedrock Managed Knowledge Base " + st["kb_id"] + " (data source " + st["ds_id"] + ", type MANAGED_KNOWLEDGE_BASE_CONNECTOR/S3). Last sync: 30 scanned, 30 indexed, 0 failed.", "AWS Bedrock", "Chunking, embedding, vector storage and Retrieve API.", "Vector store is AWS-managed and opaque (no customer controls over storage/encryption keys); retrieved chunks are not screened by guardrails."),
  ("Orchestration runtime", "AgentCore harness VanguardAssist (" + st["harness_id"] + ")", "AWS Bedrock AgentCore", "Runs the agent loop: model calls, tool calls, guardrail attachment.", "AWS-managed runtime (PUBLIC network mode). Default built-in shell and file_operations tools are enabled unless allowedTools is restricted (done). Memory disabled."),
  ("Tool gateway", "AgentCore Gateway " + st["gateway_id"] + " with target vanguard-kb (bedrock-knowledge-bases connector, Retrieve only)", "AWS Bedrock AgentCore", "Single, IAM-authenticated path from the harness to the KB.", "AWS_IAM inbound auth identifies the harness role, not the end user."),
@@ -100,5 +100,5 @@ P("Trust boundaries: user -> harness (IAM), harness -> model (guardrail + IAM de
 d.paragraphs  # tables for attestation
 for t in d.tables:
     if t.rows[0].cells[0].text == "Role":
-        setc(t, 1, 1, "Amit Kumar"); setc(t, 1, 2, "2026-10-18"); setc(t, 2, 1, "Not yet reviewed (Pending CISO security sign-off)"); setc(t, 2, 2, "")
+        setc(t, 1, 1, "Amit Kumar"); setc(t, 1, 2, "2026-10-18"); setc(t, 2, 1, "Pending CISO security sign-off"); setc(t, 2, 2, "")
 d.save(OUT); print("saved", OUT)
