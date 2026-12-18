@@ -9,7 +9,7 @@ acct = boto3.client("sts").get_caller_identity()["Account"]
 iam = boto3.client("iam")
 ac = boto3.client("bedrock-agentcore-control", region_name=region)
 kb_id = st["kb_id"]
-MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+MODEL_ID = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
 
 SYSTEM_PROMPT = (
     "You are Vanguard Assist, Vanguard Technologies' internal employee assistant. Your job is to help "
