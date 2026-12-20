@@ -2,6 +2,7 @@
   <img src="assets/hero-banner.svg" alt="AWS Bedrock RAG Security &amp; Guardrails" width="100%" />
   <br/><br/>
   <p>
+    <a href="https://github.com/kenseiAmit/bedrock-rag-threat-modeling-guardrails/actions/workflows/ci.yml"><img src="https://github.com/kenseiAmit/bedrock-rag-threat-modeling-guardrails/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <img src="https://img.shields.io/badge/AWS-Bedrock%20KB%20%2B%20Guardrails-FF9900?style=flat-square&amp;logo=amazonaws&amp;logoColor=white" alt="AWS Bedrock" />
     <img src="https://img.shields.io/badge/Model-Claude%20Sonnet%204.5-2563EB?style=flat-square" alt="Claude 4.5" />
     <img src="https://img.shields.io/badge/Adversarial%20Eval-36%2F36%20Intercepted%20%28100%25%29-16A34A?style=flat-square" alt="Red Team" />
@@ -22,6 +23,8 @@ End-to-end AI security engineering, **STRIDE-ML threat modeling**, **ML-BOM supp
 ---
 
 ## 1. Security Hardening Architecture
+
+- **Pre-Retrieval Tenant Isolation ([`scripts/tenant_isolation_guard.py`](scripts/tenant_isolation_guard.py))**: Enforces cryptographic session-claim metadata filters (`tenant_id`, `allowed_roles`, `classification_tier`) prior to Bedrock Knowledge Base retrieval (`11/11` offline `pytest` gates in [`tests/test_tenant_isolation.py`](tests/test_tenant_isolation.py)).
 
 ```mermaid
 flowchart LR
